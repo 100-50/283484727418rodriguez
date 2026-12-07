@@ -1,0 +1,19 @@
+{
+  "name": "Mi Argentina",
+  "short_name": "Mi Argentina",
+  "description": "DNI digital - replica local sin conexion",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3730ba",
+  "theme_color": "#3730ba",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
