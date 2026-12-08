@@ -1,0 +1,15 @@
+name = "miargentina-pay"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Crear el KV namespace con:  npx wrangler kv namespace create PAID
+# y pegar el id que devuelve abajo en [[kv_namespaces]]
+[[kv_namespaces]]
+binding = "PAID"
+id = "1c85005ff3ed416a89916839e7d144be"
+
+# Secretos (nunca van en este archivo, se configuran con `wrangler secret put`):
+#   ADMIN_KEY    -> tu clave secreta para /pending y /approve  (OBLIGATORIO)
+#   TG_BOT_TOKEN -> token del bot de Telegram (opcional, avisos al grupo)
+#   TG_CHAT_ID   -> id del chat/grupo de Telegram (opcional)
+#   NTFY_TOPIC   -> topic de ntfy.sh para push al celu (opcional)
