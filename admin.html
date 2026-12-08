@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Pagos Mi Argentina</title>
+<link rel="manifest" href="./manifest-admin.json">
+<meta name="theme-color" content="#3630ba">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pagos Admin">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+  body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f5f5;margin:0;padding:20px;max-width:640px;margin:auto}
+  h1{font-size:20px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+  label{font-size:13px;color:#555;display:block;margin-bottom:4px}
+  input[type=password],input[type=text]{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box}
+  button{background:#3630ba;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px}
+  button.ghost{background:#eee;color:#333}
+  button:disabled{opacity:.5}
+  .pend{border-left:4px solid #f59e0b}
+  .pend b{font-size:15px}
+  .pend .meta{font-size:12.5px;color:#666;margin-top:4px;word-break:break-all}
+  .ok{color:#166534;font-weight:700}
+  .err{color:#b91c1c;font-weight:700}
+  #list{margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Pagos pendientes</h1>
+<div class="card">
+  <label for="key">ADMIN_KEY</label>
+  <input type="password" id="key" placeholder="Tu clave de admin" autocomplete="off">
+  <button id="saveKey">Guardar</button>
+  <button class="ghost" id="load">Cargar pendientes</button>
+</div>
+<div id="list"></div>
+<script>
+const WORKER = 'https://miargentina-pay.paymiarg.workers.dev';
+const keyEl = document.getElementById('key');
+const listEl = document.getElementById('list');
+keyEl.value = localStorage.getItem('miarg_admin_key') || '';
+document.getElementById('saveKey').onclick = () => { localStorage.setItem('miarg_admin_key', keyEl.value.trim()); };
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+async function load(){
+  const key = keyEl.value.trim();
+  if (!key){ listEl.innerHTML = '<p class="err">Falta la ADMIN_KEY</p>'; return; }
+  localStorage.setItem('miarg_admin_key', key);
+  listEl.innerHTML = 'Cargando...';
+  try {
+    const r = await fetch(`${WORKER}/pending?key=${encodeURIComponent(key)}`);
+    const j = await r.json();
+    if (j.error){ listEl.innerHTML = `<p class="err">${esc(j.error)}</p>`; return; }
+    if (!j.pending.length){ listEl.innerHTML = '<p class="ok">No hay pagos pendientes</p>'; return; }
+    listEl.innerHTML = j.pending.map(p => `
+      <div class="card pend">
+        <b>${esc(p.email)}</b>
+        <div class="meta">Alias: ${esc(p.alias || '-')} · Op: ${esc(p.operation || '-')} · Nota: ${esc(p.note || '-')}<br>${new Date(p.ts).toLocaleString('es-AR')}</div>
+        <button data-id="${esc(p.id)}">Aprobar</button>
+      </div>`).join('');
+    listEl.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Aprobando...';
+      const r = await fetch(`${WORKER}/approve`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key, id: b.dataset.id})});
+      const j = await r.json();
+      if (j.ok){ b.textContent = 'Aprobado ✓'; b.className = 'ok'; }
+      else { b.textContent = 'Error'; b.disabled = false; alert(j.error || 'Error'); }
+    });
+  } catch(e){ listEl.innerHTML = '<p class="err">No se pudo conectar con el servidor</p>'; }
+}
+document.getElementById('load').onclick = load;
+load();
+</script>
+</body>
+</html>

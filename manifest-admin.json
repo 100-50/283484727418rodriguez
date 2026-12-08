@@ -1,0 +1,11 @@
+{
+  "name": "Pagos Admin - Mi Argentina",
+  "short_name": "Pagos Admin",
+  "start_url": "./admin.html",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#3630ba",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
